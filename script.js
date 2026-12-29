@@ -66,6 +66,40 @@ function setupCarousel(carousel) {
 
 document.querySelectorAll(".carousel").forEach(setupCarousel);
 
+// ---------- Centered nav links ----------
+// A link like #games normally puts its target at the very top of the window.
+// scroll-margin-top tells the browser to stop early, so we set it to the gap that
+// leaves the section (heading + carousel) centered in the space below the fixed nav bar.
+const carouselSections = document.querySelectorAll(".carousel-section");
+
+function centerSectionLinks() {
+  const navHeight = document.querySelector(".topnav").offsetHeight;
+
+  carouselSections.forEach((section) => {
+    const freeSpace = window.innerHeight - navHeight - section.offsetHeight;
+    const gap = Math.max(12, freeSpace / 2); // too tall to center: start just below the nav
+    section.style.scrollMarginTop = `${navHeight + gap}px`;
+
+    // On tall windows the page can end before the last section reaches the center,
+    // so add whatever room is missing underneath it.
+    section.style.marginBottom = "";
+    const sectionBottom = section.getBoundingClientRect().bottom + window.scrollY;
+    const missing = gap - (document.body.scrollHeight - sectionBottom);
+    if (missing > 0) {
+      const margin = parseFloat(getComputedStyle(section).marginBottom);
+      section.style.marginBottom = `${margin + missing}px`;
+    }
+  });
+}
+
+if (carouselSections.length > 0) {
+  // Recalculate when the window or a section changes size (e.g. images finish loading).
+  const sizeWatcher = new ResizeObserver(centerSectionLinks);
+  carouselSections.forEach((section) => sizeWatcher.observe(section));
+  window.addEventListener("resize", centerSectionLinks);
+  centerSectionLinks();
+}
+
 // $(function() {
 //     $(".hover-link").hover(
 //         function() {

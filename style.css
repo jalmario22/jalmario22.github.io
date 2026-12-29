@@ -231,6 +231,16 @@ footer {
 
 
 
+/* A heading and its carousel, which the nav links center as one block */
+.carousel-section {
+	margin: 80px 0;
+}
+
+.carousel-section h1 {
+	font-size: 60px;
+	line-height: 1;
+}
+
 /* Carousel: arrow | slide | arrow, with the dots underneath.
    script.js adds .carousel-ready, so without JavaScript the cards just stack. */
 .carousel-ready {
@@ -239,7 +249,8 @@ footer {
 	align-items: center;
 	gap: 20px;
 	max-width: 1500px;
-	margin: 20px auto;
+	margin: 0 auto;
+	padding: 20px 2% 0;
 }
 
 /* Every slide sits in the same grid cell, so the row is always as tall as the
@@ -265,9 +276,9 @@ footer {
 	visibility: visible;
 }
 
-/* Full 90px on wide screens, scaling down so long one-word titles still fit */
+/* Full 90px on big screens, scaling down so long titles fit narrow or short windows */
 .carousel-track .game-title {
-	font-size: min(90px, 6.25vw);
+	font-size: min(90px, 6.25vw, 10vh);
 }
 
 .carousel-arrow {
@@ -332,8 +343,7 @@ footer {
 @media (max-width: 1200px) {
 	.carousel-ready {
 		gap: 8px;
-		padding: 2% 0;
-		margin: 20px 8px;
+		padding: 20px 8px 0;
 	}
 	.carousel-track > .game {
 		flex-direction: column;
