@@ -1,3 +1,71 @@
+// ---------- Carousel ----------
+// Turns every <div class="games carousel"> into a one-at-a-time slider.
+// Each direct child .game becomes a slide, and the arrows and dots are built here,
+// so adding a project only means adding another .game block in the HTML.
+
+const ARROW_PATHS = {
+  previous: "M15 4 L7 12 L15 20",
+  next: "M9 4 L17 12 L9 20",
+};
+
+function createArrow(direction, label, onClick) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "carousel-arrow";
+  button.setAttribute("aria-label", `${direction === "next" ? "Next" : "Previous"} in ${label}`);
+  button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ARROW_PATHS[direction]}"/></svg>`;
+  button.addEventListener("click", onClick);
+  return button;
+}
+
+function setupCarousel(carousel) {
+  const slides = [...carousel.children];
+  if (slides.length < 2) return; // nothing to page through
+
+  const label = carousel.getAttribute("aria-label");
+  let current = 0;
+
+  const track = document.createElement("div");
+  track.className = "carousel-track";
+  track.setAttribute("aria-live", "polite"); // screen readers announce the new slide
+  track.append(...slides);
+
+  const dots = document.createElement("div");
+  dots.className = "carousel-dots";
+  slides.forEach((slide, i) => {
+    const title = slide.querySelector(".game-title").textContent.trim();
+    const dot = document.createElement("button");
+    dot.type = "button";
+    dot.className = "carousel-dot";
+    dot.setAttribute("aria-label", `${title} (${i + 1} of ${slides.length})`);
+    dot.addEventListener("click", () => show(i));
+    dots.append(dot);
+  });
+
+  function show(index) {
+    // The modulo wraps around: past the last slide is the first, and vice versa.
+    current = (index + slides.length) % slides.length;
+    slides.forEach((slide, i) => slide.classList.toggle("active", i === current));
+    [...dots.children].forEach((dot, i) => {
+      dot.classList.toggle("active", i === current);
+      dot.setAttribute("aria-current", i === current);
+    });
+  }
+
+  carousel.setAttribute("role", "group");
+  carousel.setAttribute("aria-roledescription", "carousel");
+  carousel.classList.add("carousel-ready");
+  carousel.append(
+    createArrow("previous", label, () => show(current - 1)),
+    track,
+    createArrow("next", label, () => show(current + 1)),
+    dots
+  );
+  show(0);
+}
+
+document.querySelectorAll(".carousel").forEach(setupCarousel);
+
 // $(function() {
 //     $(".hover-link").hover(
 //         function() {
